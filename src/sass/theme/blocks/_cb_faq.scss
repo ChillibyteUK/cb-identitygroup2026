@@ -53,3 +53,17 @@
     }
   }
 }
+
+// idtravel, FAQ on normal pages (not a single post - WP adds .single-post
+// to the body there): lighter, smaller type (2026-11-30).
+body.cb-site-idtravel:not(.single-post) .cb-faq {
+  .cb-faq__question {
+    font-size: var(--fs-400);
+    font-weight: var(--fw-light);
+  }
+
+  .cb-faq__answer {
+    font-size: var(--fs-200);
+    font-weight: var(--fw-regular);
+  }
+}

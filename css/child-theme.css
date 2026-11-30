@@ -26872,6 +26872,15 @@ form .gform_confirmation_message_1.gform_confirmation_message {
   text-underline-offset: 0.15em;
 }
 
+body.cb-site-idtravel:not(.single-post) .cb-faq .cb-faq__question {
+  font-size: var(--fs-400);
+  font-weight: var(--fw-light);
+}
+body.cb-site-idtravel:not(.single-post) .cb-faq .cb-faq__answer {
+  font-size: var(--fs-200);
+  font-weight: var(--fw-regular);
+}
+
 .cb-details__item {
   border-top: 1px solid hsl(var(--hsl-lime-1000)/0.4) !important;
   padding-top: 1rem;
