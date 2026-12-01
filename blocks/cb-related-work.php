@@ -163,6 +163,22 @@ if ( count( $posts ) < 4 && ( $service_id || $theme_filter ) ) {
 	}
 }
 
+// 3. If still less than 4, top up with the most recent case studies
+// (any service/theme), excluding the current post and anything already picked.
+if ( count( $posts ) < 4 ) {
+	$recent_query = new WP_Query(
+		array(
+			'post_type'      => 'case_study',
+			'posts_per_page' => 4 - count( $posts ),
+			'orderby'        => 'date',
+			'order'          => 'DESC',
+			'post__not_in'   => array_merge( array( get_the_ID() ), $posts ),
+			'fields'         => 'ids',
+		)
+	);
+	$posts        = array_merge( $posts, $recent_query->posts );
+}
+
 if ( ! empty( $posts ) ) {
 	?>
 <section id="<?php echo esc_attr( $block_id ); ?>" class="cb-related-work">
