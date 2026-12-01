@@ -18,6 +18,12 @@ $block_id = $block['id'] ?? '';
 
 $theme_filter = get_field( 'theme_filter' );
 
+// Max number of case studies to show (default 2).
+$limit = (int) get_field( 'limit' );
+if ( $limit < 1 ) {
+	$limit = 2;
+}
+
 // Get service terms from current post. The "service" taxonomy is
 // identity-specific and may not be registered on every site this block is
 // now available on, so treat a WP_Error (invalid taxonomy) the same as "none".
@@ -90,12 +96,12 @@ if ( ! $theme_filter && ! $service_id ) {
 
 $posts = array();
 
-// 1. Get up to 4 posts where Yoast primary service matches (only if service exists),
+// 1. Get up to $limit posts where Yoast primary service matches (only if service exists),
 // additionally filtered to the theme if one is set.
 if ( $service_id ) {
 	$yoast_query_args = array(
 		'post_type'      => 'case_study',
-		'posts_per_page' => 4,
+		'posts_per_page' => $limit,
 		'orderby'        => 'date',
 		'order'          => 'DESC',
 		'meta_query'     => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
@@ -126,9 +132,9 @@ if ( $service_id ) {
 	}
 }
 
-// 2. If less than 4, fill with posts assigned to the service and/or theme via taxonomy.
-if ( count( $posts ) < 4 && ( $service_id || $theme_filter ) ) {
-	$remaining = 4 - count( $posts );
+// 2. If less than the limit, fill with posts assigned to the service and/or theme via taxonomy.
+if ( count( $posts ) < $limit && ( $service_id || $theme_filter ) ) {
+	$remaining = $limit - count( $posts );
 	$tax_query = array();
 	if ( $theme_filter ) {
 		$tax_query[] = array(
@@ -163,13 +169,13 @@ if ( count( $posts ) < 4 && ( $service_id || $theme_filter ) ) {
 	}
 }
 
-// 3. If still less than 4, top up with the most recent case studies
+// 3. If still less than the limit, top up with the most recent case studies
 // (any service/theme), excluding the current post and anything already picked.
-if ( count( $posts ) < 4 ) {
+if ( count( $posts ) < $limit ) {
 	$recent_query = new WP_Query(
 		array(
 			'post_type'      => 'case_study',
-			'posts_per_page' => 4 - count( $posts ),
+			'posts_per_page' => $limit - count( $posts ),
 			'orderby'        => 'date',
 			'order'          => 'DESC',
 			'post__not_in'   => array_merge( array( get_the_ID() ), $posts ),
